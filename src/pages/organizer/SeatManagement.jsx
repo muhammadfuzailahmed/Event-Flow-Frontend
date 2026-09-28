@@ -5,3 +5,5 @@ export const SeatManagement = () => {
     <div>SeatManagement</div>
   )
 }
+
+export default SeatManagement
