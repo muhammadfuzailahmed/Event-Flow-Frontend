@@ -1,24 +1,146 @@
-import { useEffect, useState } from "react";
-import "./App.css";
-import { Route, Routes } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
+import ProtectedRoute from "./components/common/ProtectedRoute";
+import CustomerLayout from "./layouts/CustomerLayout";
+import OrganizerLayout from "./layouts/OrganizerLayout";
+import AdminLayout from "./layouts/AdminLayout";
+import Login from "./pages/auth/Login";
+import Register from "./pages/auth/Register";
 import Discover from "./pages/customer/Discover";
 import EventDetails from "./pages/customer/EventDetails";
 import SeatSelection from "./pages/customer/SeatSelection";
-import Login from "./pages/auth/Login";
-import Register from "./pages/auth/Register";
+import BookingSummary from "./pages/customer/BookingSummary";
+import PaymentSuccess from "./pages/customer/PaymentSuccess";
+import PaymentCancel from "./pages/customer/PaymentCancel";
+import MyBookings from "./pages/customer/MyBookings";
+import OrganizerDashboard from "./pages/organizer/OrganizerDashboard";
+import Events from "./pages/organizer/Events";
+import CreateEvent from "./pages/organizer/CreateEvent";
+import Venues from "./pages/organizer/Venues";
+import SeatManagement from "./pages/organizer/SeatManagement";
+import CategoryRequests from "./pages/organizer/CategoryRequests";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import Categories from "./pages/admin/Categories";
+import CategoryRequestsAdmin from "./pages/admin/CategoryRequests";
+import OrganizerRequests from "./pages/admin/OrganizerRequests";
 
-function App() {
+const App = () => {
   return (
     <Routes>
-      <Route path="/" element={<Discover />} />
-
+      {/* Auth */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 
-      <Route path="/events/:eventId" element={<EventDetails />} />
-      <Route path="/events/:eventId/seats" element={<SeatSelection />} />
+      {/* Customer */}
+      <Route element={<CustomerLayout />}>
+        <Route path="/" element={<Discover />} />
+        <Route path="/events/:eventId" element={<EventDetails />} />
+        <Route
+          path="/events/:eventId/seats"
+          element={
+            <ProtectedRoute>
+              <SeatSelection />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/bookings/:bookingId/summary"
+          element={
+            <ProtectedRoute>
+              <BookingSummary />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/payment/success"
+          element={
+            <ProtectedRoute>
+              <PaymentSuccess />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/payment/cancel"
+          element={
+            <ProtectedRoute>
+              <PaymentCancel />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/my-bookings"
+          element={
+            <ProtectedRoute>
+              <MyBookings />
+            </ProtectedRoute>
+          }
+        />
+      </Route>
+
+      {/* Organizer */}
+      <Route
+        element={
+          <ProtectedRoute allowedRoles={["organizer"]}>
+            <OrganizerLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route
+          path="/organizer"
+          element={<OrganizerDashboard />}
+        />
+        <Route
+          path="/organizer/events"
+          element={<Events />}
+        />
+        <Route
+          path="/organizer/events/create"
+          element={<CreateEvent />}
+        />
+        <Route
+          path="/organizer/venues"
+          element={<Venues />}
+        />
+        <Route
+          path="/organizer/events/:eventId/seats"
+          element={<SeatManagement />}
+        />
+        <Route
+          path="/organizer/category-requests"
+          element={<CategoryRequests />}
+        />
+      </Route>
+
+      {/* Admin */}
+      <Route
+        element={
+          <ProtectedRoute allowedRoles={["admin"]}>
+            <AdminLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route
+          path="/admin"
+          element={<AdminDashboard />}
+        />
+        <Route
+          path="/admin/categories"
+          element={<Categories />}
+        />
+        <Route
+          path="/admin/category-requests"
+          element={<CategoryRequestsAdmin />}
+        />
+        <Route
+          path="/admin/organizer-requests"
+          element={<OrganizerRequests />}
+        />
+      </Route>
     </Routes>
   );
-}
+};
 
 export default App;
