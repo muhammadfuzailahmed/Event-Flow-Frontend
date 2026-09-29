@@ -1,9 +1,23 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { UserRound } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { logoutUser } from "../../services/auth.service";
+import toast from "react-hot-toast";
 
 const CustomerNavbar = () => {
-  const { user } = useAuth();
+  const { user, loading, setUser } = useAuth();
+  const navigate = useNavigate()
+
+  const handleLogoutBtn = async () => {
+    try {
+      await logoutUser();
+      setUser(null)
+      navigate("/")
+      toast.success("Logout successfull")
+    } catch (error) {
+      toast.error("Error occured")
+    }
+  }
 
   return (
     <header className="fixed left-0 right-0 top-0 z-50 px-4 pt-4 md:px-8">
@@ -44,14 +58,29 @@ const CustomerNavbar = () => {
         </div>
 
         <div className="flex items-center gap-4">
-          <p className="font-semibold">{user?.name}</p>
-          <p className="w-0.5 h-6 bg-black"></p>
-          <Link
-            to="/login"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0C0D10] text-white transition hover:scale-105"
-          >
-            <UserRound size={17} />
-          </Link>
+          {loading ? (
+            <div className="h-10 w-28 animate-pulse rounded-full bg-black/10" />
+          ) : user ? (
+            <>
+              <p className="font-semibold">{user.name}</p>
+
+              <div className="h-6 w-px bg-black/20" />
+
+              <button
+              onClick={handleLogoutBtn}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0C0D10] text-white transition hover:scale-105 hover:cursor-pointer">
+                <UserRound size={17} />
+              </button>
+            </>
+          ) : (
+            <Link
+              to="/login"
+              className="rounded-full bg-[#0C0D10] px-5 py-2.5 text-sm font-semibold text-white transition hover:scale-105"
+            >
+              Sign in
+            </Link>
+
+          )}
         </div>
       </nav>
     </header>

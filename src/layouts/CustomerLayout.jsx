@@ -1,9 +1,10 @@
 import { Outlet } from "react-router-dom";
+import CustomerNavbar from "../pages/customer/CustomerNavbar";
 
 const CustomerLayout = () => {
   return (
     <div className="min-h-screen bg-[#F7F7F5]">
-      {/* Customer Navbar will go here */}
+      <CustomerNavbar />
 
       <main>
         <Outlet />
