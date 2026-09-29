@@ -1,15 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import {
-  ArrowRight,
-  Eye,
-  EyeOff,
-  LockKeyhole,
-  Mail,
-} from "lucide-react";
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuth } from "../../context/AuthContext";
 import { api } from "../../api/axios";
+import { GoogleLogin } from "@react-oauth/google";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -31,19 +26,21 @@ const Login = () => {
 
       const response = await api.post("/auth/login", {
         email,
-        password
+        password,
       });
 
-     setUser(response.data.data);
+      const loggedInUser = response.data.data;
+
+      setUser(loggedInUser);
 
       toast.success("Login successful");
 
-      if (user.roles?.includes("admin")) {
+      if (loggedInUser.roles?.includes("admin")) {
         navigate("/admin");
         return;
       }
 
-      if (user.roles?.includes("organizer")) {
+      if (loggedInUser.roles?.includes("organizer")) {
         navigate("/organizer");
         return;
       }
@@ -51,8 +48,41 @@ const Login = () => {
       navigate("/");
     } catch (error) {
       const message =
-        error.response?.data?.message ||
-        "Unable to login. Please try again.";
+        error.response?.data?.message || "Unable to login. Please try again.";
+
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleLogin = async (credentialResponse) => {
+    setLoading(true);
+    try {
+      const response = await api.post("/auth/google-auth", {
+        credential: credentialResponse.credential,
+      });
+
+      const loggedInUser = response.data.data;
+
+      setUser(loggedInUser);
+
+      toast.success("Login successful");
+
+      if (loggedInUser.roles?.includes("admin")) {
+        navigate("/admin");
+        return;
+      }
+
+      if (loggedInUser.roles?.includes("organizer")) {
+        navigate("/organizer");
+        return;
+      }
+
+      navigate("/");
+    } catch (error) {
+      const message =
+        error.response?.data?.message || "Unable to login. Please try again.";
 
       toast.error(message);
     } finally {
@@ -63,10 +93,7 @@ const Login = () => {
   return (
     <main className="min-h-screen bg-[#F7F7F5]">
       <div className="grid min-h-screen lg:grid-cols-2">
-
         <section className="relative hidden overflow-hidden bg-[#181A20] p-12 text-white lg:flex lg:flex-col lg:justify-between">
-
-
           <div className="pointer-events-none absolute -left-32 -top-32 h-[420px] w-[420px] rounded-full bg-[#635BFF] opacity-70 blur-[120px]" />
 
           <div className="pointer-events-none absolute -bottom-40 right-0 h-[450px] w-[450px] rounded-full bg-[#8B84FF] opacity-30 blur-[130px]" />
@@ -77,7 +104,6 @@ const Login = () => {
           >
             eventflow
           </Link>
-
 
           <div className="relative z-10 max-w-xl">
             <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-[#A9A4FF]">
@@ -91,20 +117,16 @@ const Login = () => {
             </h1>
 
             <p className="mt-7 max-w-md text-base leading-7 text-zinc-400">
-              Discover events, reserve your seats and manage your bookings
-              from one place.
+              Discover events, reserve your seats and manage your bookings from
+              one place.
             </p>
           </div>
 
-          <p className="relative z-10 text-xs text-zinc-500">
-            EventFlow
-          </p>
+          <p className="relative z-10 text-xs text-zinc-500">EventFlow</p>
         </section>
 
         <section className="flex min-h-screen items-center justify-center px-5 py-10 sm:px-8 lg:px-14">
-
           <div className="w-full max-w-md">
-
             <Link
               to="/"
               className="mb-14 inline-block text-xl font-bold tracking-[-0.04em] text-[#0C0D10] lg:hidden"
@@ -127,7 +149,6 @@ const Login = () => {
             </div>
 
             <div className="mt-10 space-y-5">
-
               <div>
                 <label
                   htmlFor="email"
@@ -137,11 +158,7 @@ const Login = () => {
                 </label>
 
                 <div className="flex h-14 items-center gap-3 rounded-2xl border border-black/10 bg-white px-4 transition focus-within:border-[#635BFF] focus-within:ring-4 focus-within:ring-[#635BFF]/10">
-
-                  <Mail
-                    size={18}
-                    className="shrink-0 text-zinc-400"
-                  />
+                  <Mail size={18} className="shrink-0 text-zinc-400" />
 
                   <input
                     id="email"
@@ -156,7 +173,6 @@ const Login = () => {
 
               <div>
                 <div className="mb-2 flex items-center justify-between">
-
                   <label
                     htmlFor="password"
                     className="text-sm font-medium text-[#0C0D10]"
@@ -170,15 +186,10 @@ const Login = () => {
                   >
                     Forgot password?
                   </button>
-
                 </div>
 
                 <div className="flex h-14 items-center gap-3 rounded-2xl border border-black/10 bg-white px-4 transition focus-within:border-[#635BFF] focus-within:ring-4 focus-within:ring-[#635BFF]/10">
-
-                  <LockKeyhole
-                    size={18}
-                    className="shrink-0 text-zinc-400"
-                  />
+                  <LockKeyhole size={18} className="shrink-0 text-zinc-400" />
 
                   <input
                     id="password"
@@ -191,18 +202,11 @@ const Login = () => {
 
                   <button
                     type="button"
-                    onClick={() =>
-                      setShowPassword((previous) => !previous)
-                    }
+                    onClick={() => setShowPassword((previous) => !previous)}
                     className="text-zinc-400 transition hover:text-[#0C0D10]"
                   >
-                    {showPassword ? (
-                      <EyeOff size={18} />
-                    ) : (
-                      <Eye size={18} />
-                    )}
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
-
                 </div>
               </div>
 
@@ -215,13 +219,11 @@ const Login = () => {
                 {loading ? (
                   <>
                     <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-
                     Signing in...
                   </>
                 ) : (
                   <>
                     Sign in
-
                     <ArrowRight
                       size={17}
                       className="transition group-hover:translate-x-1"
@@ -229,7 +231,24 @@ const Login = () => {
                   </>
                 )}
               </button>
+              <div className="my-6 flex items-center gap-4">
+                <div className="h-px flex-1 bg-black/10" />
+                <span className="text-xs text-zinc-400">OR</span>
+                <div className="h-px flex-1 bg-black/10" />
+              </div>
 
+              <div className="flex justify-center">
+                <GoogleLogin
+                  onSuccess={(credentialResponse) =>
+                    handleGoogleLogin(credentialResponse)
+                  }
+                  onError={() => toast.error("Google login failed")}
+                  theme="outline"
+                  size="large"
+                  text="continue_with"
+                  shape="pill"
+                />
+              </div>
             </div>
 
             <p className="mt-8 text-center text-sm text-zinc-500">
@@ -241,7 +260,6 @@ const Login = () => {
                 Create an account
               </Link>
             </p>
-
           </div>
         </section>
       </div>
