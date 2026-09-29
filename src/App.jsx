@@ -22,6 +22,7 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import Categories from "./pages/admin/Categories";
 import CategoryRequestsAdmin from "./pages/admin/CategoryRequests";
 import OrganizerRequests from "./pages/admin/OrganizerRequests";
+import VerifyEmail from "./pages/auth/VerifyEmail";
 
 const App = () => {
   return (
@@ -29,6 +30,7 @@ const App = () => {
       {/* Auth */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/VerifyEmail/:token" element={<VerifyEmail />} />
 
       {/* Customer */}
       <Route element={<CustomerLayout />}>
