@@ -108,13 +108,14 @@ const App = () => {
 
       {/* Organizer */}
       <Route
+      path="/organizer"
         element={
-          <ProtectedRoute allowedRoles={["organizer"]}>
+          <ProtectedRoute allowedRoles={["Organizer"]}>
             <OrganizerLayout />
           </ProtectedRoute>
         }
       >
-        <Route path="/organizer" element={<OrganizerDashboard />} />
+        <Route index element={<OrganizerDashboard />} />
         <Route path="/organizer/events" element={<Events />} />
         <Route path="/organizer/events/create" element={<CreateEvent />} />
         <Route path="/organizer/venues" element={<Venues />} />
