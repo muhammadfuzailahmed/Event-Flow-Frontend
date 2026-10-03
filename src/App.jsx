@@ -27,6 +27,7 @@ import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
 import Settings from "./pages/customer/Settings";
 import BecomeOrganizer from "./pages/customer/BecomeOrganizer";
+import AdminVenues from "./pages/admin/AdminVenue";
 
 const App = () => {
   return (
@@ -108,7 +109,7 @@ const App = () => {
 
       {/* Organizer */}
       <Route
-      path="/organizer"
+        path="/organizer"
         element={
           <ProtectedRoute allowedRoles={["Organizer"]}>
             <OrganizerLayout />
@@ -131,7 +132,7 @@ const App = () => {
 
       {/* Admin */}
       <Route
-      path="/admin"
+        path="/admin"
         element={
           <ProtectedRoute allowedRoles={["admin"]}>
             <AdminLayout />
@@ -148,6 +149,7 @@ const App = () => {
           path="/admin/organizer-requests"
           element={<OrganizerRequests />}
         />
+        <Route path="venues" element={<AdminVenues />} />
       </Route>
     </Routes>
   );
