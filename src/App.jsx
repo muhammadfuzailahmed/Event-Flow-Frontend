@@ -26,6 +26,7 @@ import VerifyEmail from "./pages/auth/VerifyEmail";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
 import Settings from "./pages/customer/Settings";
+import BecomeOrganizer from "./pages/customer/BecomeOrganizer";
 
 const App = () => {
   return (
@@ -96,6 +97,15 @@ const App = () => {
         }
       />
 
+      <Route
+        path="/become-organizer"
+        element={
+          <ProtectedRoute allowedRoles={["customer"]}>
+            <BecomeOrganizer />
+          </ProtectedRoute>
+        }
+      />
+
       {/* Organizer */}
       <Route
         element={
@@ -120,13 +130,14 @@ const App = () => {
 
       {/* Admin */}
       <Route
+      path="/admin"
         element={
           <ProtectedRoute allowedRoles={["admin"]}>
             <AdminLayout />
           </ProtectedRoute>
         }
       >
-        <Route path="/admin" element={<AdminDashboard />} />
+        <Route index element={<AdminDashboard />} />
         <Route path="/admin/categories" element={<Categories />} />
         <Route
           path="/admin/category-requests"
