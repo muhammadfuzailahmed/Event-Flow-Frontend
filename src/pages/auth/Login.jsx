@@ -180,12 +180,14 @@ const Login = () => {
                     Password
                   </label>
 
+                  <Link to={"/forgot-password"}>
                   <button
                     type="button"
-                    className="text-xs font-semibold text-[#635BFF] hover:text-[#554DE8]"
+                    className="cursor-pointer text-xs font-semibold text-[#635BFF] hover:text-[#554DE8]"
                   >
                     Forgot password?
                   </button>
+                  </Link>
                 </div>
 
                 <div className="flex h-14 items-center gap-3 rounded-2xl border border-black/10 bg-white px-4 transition focus-within:border-[#635BFF] focus-within:ring-4 focus-within:ring-[#635BFF]/10">
