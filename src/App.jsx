@@ -25,6 +25,7 @@ import OrganizerRequests from "./pages/admin/OrganizerRequests";
 import VerifyEmail from "./pages/auth/VerifyEmail";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
+import Settings from "./pages/customer/Settings";
 
 const App = () => {
   return (
@@ -86,6 +87,15 @@ const App = () => {
         />
       </Route>
 
+      <Route
+        path="/settings"
+        element={
+          <ProtectedRoute allowedRoles={["customer"]}>
+            <Settings />
+          </ProtectedRoute>
+        }
+      />
+
       {/* Organizer */}
       <Route
         element={
@@ -94,22 +104,10 @@ const App = () => {
           </ProtectedRoute>
         }
       >
-        <Route
-          path="/organizer"
-          element={<OrganizerDashboard />}
-        />
-        <Route
-          path="/organizer/events"
-          element={<Events />}
-        />
-        <Route
-          path="/organizer/events/create"
-          element={<CreateEvent />}
-        />
-        <Route
-          path="/organizer/venues"
-          element={<Venues />}
-        />
+        <Route path="/organizer" element={<OrganizerDashboard />} />
+        <Route path="/organizer/events" element={<Events />} />
+        <Route path="/organizer/events/create" element={<CreateEvent />} />
+        <Route path="/organizer/venues" element={<Venues />} />
         <Route
           path="/organizer/events/:eventId/seats"
           element={<SeatManagement />}
@@ -128,14 +126,8 @@ const App = () => {
           </ProtectedRoute>
         }
       >
-        <Route
-          path="/admin"
-          element={<AdminDashboard />}
-        />
-        <Route
-          path="/admin/categories"
-          element={<Categories />}
-        />
+        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/admin/categories" element={<Categories />} />
         <Route
           path="/admin/category-requests"
           element={<CategoryRequestsAdmin />}
