@@ -9,6 +9,7 @@ import {
   Menu,
   X,
   UserRound,
+  MapPin
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { logoutUser } from "../services/auth.service.js";
@@ -43,6 +44,11 @@ const AdminLayout = () => {
       path: "/admin/category-requests",
       icon: MessageSquarePlus,
     },
+    {
+      label: "Venues",
+      path: "/admin/venues",
+      icon: MapPin,
+    },
   ];
 
   const handleLogout = async () => {
@@ -50,10 +56,7 @@ const AdminLayout = () => {
       await logoutUser();
       navigate("/login");
     } catch (error) {
-        toast.error(
-        error.response?.data?.message ||
-          "Unable to Logout."
-      );
+      toast.error(error.response?.data?.message || "Unable to Logout.");
     }
   };
 
