@@ -23,6 +23,8 @@ import Categories from "./pages/admin/Categories";
 import CategoryRequestsAdmin from "./pages/admin/CategoryRequests";
 import OrganizerRequests from "./pages/admin/OrganizerRequests";
 import VerifyEmail from "./pages/auth/VerifyEmail";
+import ForgotPassword from "./pages/auth/ForgotPassword";
+import ResetPassword from "./pages/auth/ResetPassword";
 
 const App = () => {
   return (
@@ -30,7 +32,9 @@ const App = () => {
       {/* Auth */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/VerifyEmail/:token" element={<VerifyEmail />} />
+      <Route path="/reset-password/:token" element={<ResetPassword />} />
 
       {/* Customer */}
       <Route element={<CustomerLayout />}>
