@@ -11,12 +11,15 @@ import {
   UserRound,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { logoutUser } from "../services/auth.service.js";
+import toast from "react-hot-toast";
 
 const AdminLayout = () => {
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
 
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
 
   const navigation = [
     {
@@ -43,8 +46,15 @@ const AdminLayout = () => {
   ];
 
   const handleLogout = async () => {
-    await logout();
-    navigate("/login");
+    try {
+      await logoutUser();
+      navigate("/login");
+    } catch (error) {
+        toast.error(
+        error.response?.data?.message ||
+          "Unable to Logout."
+      );
+    }
   };
 
   return (
@@ -73,20 +83,55 @@ const AdminLayout = () => {
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden text-right sm:block">
-              <p className="max-w-[180px] truncate text-sm font-semibold">
-                {user?.name || "Administrator"}
-              </p>
+          <div className="relative">
+            <button
+              onClick={() => setProfileOpen((current) => !current)}
+              className="flex cursor-pointer items-center gap-3 rounded-full transition"
+            >
+              <div className="hidden text-right sm:block">
+                <p className="max-w-[180px] truncate text-sm font-semibold">
+                  {user?.name || "Administrator"}
+                </p>
 
-              <p className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.12em] text-black/30">
-                Administrator
-              </p>
-            </div>
+                <p className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.12em] text-black/30">
+                  Administrator
+                </p>
+              </div>
 
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0C0D10] text-white">
-              <UserRound size={18} />
-            </div>
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0C0D10] text-white transition hover:opacity-80">
+                <UserRound size={18} />
+              </div>
+            </button>
+
+            {profileOpen && (
+              <>
+                <button
+                  onClick={() => setProfileOpen(false)}
+                  className="fixed inset-0 z-40 cursor-default"
+                  aria-label="Close profile menu"
+                />
+
+                <div className="absolute right-0 top-[52px] z-50 w-[230px] overflow-hidden rounded-2xl border border-black/[0.08] bg-white p-2 shadow-xl">
+                  <div className="border-b border-black/[0.07] px-3 py-3">
+                    <p className="truncate text-sm font-semibold">
+                      {user?.name || "Administrator"}
+                    </p>
+
+                    <p className="mt-1 truncate text-xs text-black/35">
+                      {user?.email}
+                    </p>
+                  </div>
+
+                  <button
+                    onClick={handleLogout}
+                    className="mt-2 flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+                  >
+                    <LogOut size={16} />
+                    Logout
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </header>
