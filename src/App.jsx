@@ -28,6 +28,7 @@ import ResetPassword from "./pages/auth/ResetPassword";
 import Settings from "./pages/customer/Settings";
 import BecomeOrganizer from "./pages/customer/BecomeOrganizer";
 import AdminVenues from "./pages/admin/AdminVenue";
+import AdminEvents from "./pages/admin/AdminEvents";
 
 const App = () => {
   return (
@@ -119,6 +120,7 @@ const App = () => {
         <Route index element={<OrganizerDashboard />} />
         <Route path="/organizer/events" element={<Events />} />
         <Route path="/organizer/events/create" element={<CreateEvent />} />
+        <Route path="events/:eventId/edit" element={<CreateEvent />} />
         <Route path="/organizer/venues" element={<Venues />} />
         <Route
           path="/organizer/events/:eventId/seats"
@@ -150,6 +152,7 @@ const App = () => {
           element={<OrganizerRequests />}
         />
         <Route path="venues" element={<AdminVenues />} />
+        <Route path="events" element={<AdminEvents />} />
       </Route>
     </Routes>
   );

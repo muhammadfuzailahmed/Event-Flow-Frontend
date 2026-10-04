@@ -9,7 +9,8 @@ import {
   Menu,
   X,
   UserRound,
-  MapPin
+  MapPin,
+  CalendarDays,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { logoutUser } from "../services/auth.service.js";
@@ -48,6 +49,11 @@ const AdminLayout = () => {
       label: "Venues",
       path: "/admin/venues",
       icon: MapPin,
+    },
+    {
+      label: "Events",
+      path: "/admin/events",
+      icon: CalendarDays,
     },
   ];
 
