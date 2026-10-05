@@ -1,5 +1,7 @@
 import {io} from "socket.io-client"
 
-const socket = io("http://localhost:8000")
+const socket = io(import.meta.env.VITE_SOCKET_URL, {
+    withCredentials: true
+})
 
 export default socket
