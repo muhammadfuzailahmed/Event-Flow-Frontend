@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import {api} from "../../api/axios.js";
-import { socket } from "../../socket/socket.js";
+import socket from "../../socket/socket.js";
 
 const SeatManagement = () => {
   const { eventId } = useParams();

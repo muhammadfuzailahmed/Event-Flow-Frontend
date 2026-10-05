@@ -221,13 +221,6 @@ const SeatSelection = () => {
       return;
     }
 
-    if (seat.status === "held-by-me") {
-      // TODO:
-      // Call your release-seat API here.
-      // Do NOT immediately change the backend state only on frontend.
-      return;
-    }
-
     setSelectedSeatIds((current) => {
       if (current.includes(seat._id)) {
         return current.filter((id) => id !== seat._id);
