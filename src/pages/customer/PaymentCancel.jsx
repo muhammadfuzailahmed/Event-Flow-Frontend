@@ -16,10 +16,10 @@ const PaymentCancel = () => {
 
   
   const handleTryAgain = async () => {
-    const booking = await api.get(`/booking/get-booking/${bookingId}`)
-
+    const bookingResponse = await api.get(`/booking/get-booking/${bookingId}`)
+    const eventId = bookingResponse.data.data?.eventId
     if (bookingId) {
-      navigate(`/events/${booking.eventId}/booking-summary`);
+      navigate(`/events/${eventId}/booking-summary`);
       return;
     }
 
