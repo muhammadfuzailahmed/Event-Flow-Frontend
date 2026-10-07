@@ -17,9 +17,7 @@ const PaymentCancel = () => {
   
   const handleTryAgain = async () => {
     const bookingResponse = await api.get(`/booking/get-booking/${bookingId}`)
-    const eventId = bookingResponse.data.data?.eventId
-    console.log(bookingResponse.data.data)
-    console.log(bookingResponse.data.data?.eventId)
+    const eventId = bookingResponse.data.data?.eventId._id
     
     if (bookingId) {
       navigate(`/events/${eventId}/booking-summary`);
