@@ -13,24 +13,42 @@ import toast from "react-hot-toast";
 import { api } from "../../api/axios";
 
 const BookingSummary = () => {
-  const { bookingId } = useParams();
+  const { eventId } = useParams();
   const navigate = useNavigate();
 
-  const [booking, setBooking] = useState(null);
+  const [event, setEvent] = useState(null);
+  const [seats, setSeats] = useState([]);
   const [timeLeft, setTimeLeft] = useState(null);
   const [loading, setLoading] = useState(true);
   const [paymentLoading, setPaymentLoading] = useState(false);
 
-  const fetchBookingDeatis = async () => {
+  const fetchSummaryDetails = async () => {
     setLoading(true);
+
     try {
-      const response = await api.get(`/booking/get-booking/${bookingId}`);
-      const fetchedBooking = response.data.data;
-      setBooking(fetchedBooking);
-      setTimeLeft(fetchedBooking.holdExpiresIn);
+      const [eventResponse, seatsResponse] = await Promise.all([
+        api.get(`/event/get-event/${eventId}`),
+        api.get(`/eventSeats/get-seats/${eventId}/seats`),
+      ]);
+
+      const fetchedEvent = eventResponse.data.data;
+      const fetchedSeats = seatsResponse.data.data;
+
+      const myHeldSeats = fetchedSeats.filter(
+        (seat) => seat.status === "held-by-me",
+      );
+
+      setEvent(fetchedEvent);
+      setSeats(myHeldSeats);
+
+      if (myHeldSeats.length > 0) {
+        setTimeLeft(myHeldSeats[0].holdExpiresIn);
+      } else {
+        setTimeLeft(0);
+      }
     } catch (error) {
       toast.error(
-        error.response?.data?.message || "Unable to reserve selected seats.",
+        error.response?.data?.message || "Unable to load booking summary.",
       );
     } finally {
       setLoading(false);
@@ -38,11 +56,13 @@ const BookingSummary = () => {
   };
 
   useEffect(() => {
-    fetchBookingDeatis();
-  }, [bookingId]);
+    fetchSummaryDetails();
+  }, [eventId]);
 
   useEffect(() => {
-    if (timeLeft === null || timeLeft <= 0) return;
+    if (timeLeft === null || timeLeft <= 0) {
+      return;
+    }
 
     const timer = setInterval(() => {
       setTimeLeft((current) => {
@@ -56,12 +76,6 @@ const BookingSummary = () => {
 
     return () => clearInterval(timer);
   }, [timeLeft !== null]);
-
-  useEffect(() => {
-    if (timeLeft !== 0) return;
-
-    fetchBookingDeatis();
-  }, [timeLeft]);
 
   const formatCountdown = (seconds) => {
     if (seconds === null) return "--:--";
@@ -95,30 +109,45 @@ const BookingSummary = () => {
     }).format(new Date(date));
   };
 
-  const event = booking?.eventId;
+  const totalAmount = useMemo(() => {
+    return seats.reduce((total, seat) => total + (seat.price || 0), 0);
+  }, [seats]);
+
   const venue = event?.venueId;
 
-  const seats = useMemo(() => booking?.seats || [], [booking]);
+  const holdExpired = timeLeft === 0 || seats.length === 0;
 
   const handlePayment = async () => {
-    if (!booking?._id) return;
+    if (holdExpired || timeLeft === null) {
+      toast.error("Your seat hold has expired.");
+      return;
+    }
 
     try {
       setPaymentLoading(true);
 
-      const response = await api.get(`/booking/make-payment/${bookingId}`);
+      const bookingResponse = await api.post(
+        `/booking/create-booking/${eventId}`,
+        {
+          seatIds: seats.map((seat) => seat._id),
+        },
+      );
 
-      window.location.href = response.data.checkoutUrl;
+      const booking = bookingResponse.data.data;
 
-      toast("Connect Safepay payment endpoint.");
+      const paymentResponse = await api.get(
+        `/booking/make-payment/${booking._id}`,
+      );
+
+      window.location.href = paymentResponse.data.checkoutUrl;
     } catch (error) {
-      toast.error(error.response?.data?.message || "Unable to start payment.");
+      toast.error(
+        error.response?.data?.message || "Unable to start payment.",
+      );
     } finally {
       setPaymentLoading(false);
     }
   };
-
-  const holdExpired = booking && timeLeft === null;
 
   if (loading) {
     return (
@@ -133,7 +162,7 @@ const BookingSummary = () => {
     );
   }
 
-  if (!booking) {
+  if (!event) {
     return (
       <div className="min-h-screen bg-[#F7F7F5] px-6 py-20 text-[#0C0D10]">
         <div className="mx-auto max-w-xl text-center">
@@ -165,14 +194,16 @@ const BookingSummary = () => {
       <header className="border-b border-black/[0.06]">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
           <button
-            onClick={() => navigate(-1)}
+            onClick={() => navigate(`/events/${eventId}/seats`)}
             className="flex items-center gap-2 text-sm font-medium text-black/55 transition hover:text-black"
           >
             <ArrowLeft size={17} />
             Back
           </button>
 
-          <div className="text-lg font-bold tracking-[-0.04em]">eventflow</div>
+          <div className="text-lg font-bold tracking-[-0.04em]">
+            eventflow
+          </div>
         </div>
       </header>
 
@@ -208,16 +239,17 @@ const BookingSummary = () => {
             <p className="mt-4 max-w-lg text-sm leading-6 text-black/50">
               Check your event and seats before continuing to secure payment.
             </p>
+
             <div
               className={`mt-6 flex w-fit items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold ${
-                holdExpired || timeLeft === 0
+                holdExpired
                   ? "bg-red-50 text-red-600"
                   : "bg-[#EEECFF] text-[#5148E5]"
               }`}
             >
               <Clock3 size={16} />
 
-              {holdExpired || timeLeft === 0
+              {holdExpired
                 ? "Seat hold expired"
                 : timeLeft === null
                   ? "Checking seat hold..."
@@ -238,7 +270,10 @@ const BookingSummary = () => {
 
             <div className="grid gap-4 text-sm sm:grid-cols-2">
               <div className="flex items-start gap-3">
-                <CalendarDays size={18} className="mt-0.5 text-black/35" />
+                <CalendarDays
+                  size={18}
+                  className="mt-0.5 text-black/35"
+                />
 
                 <div>
                   <p className="font-medium">
@@ -252,13 +287,20 @@ const BookingSummary = () => {
               </div>
 
               <div className="flex items-start gap-3">
-                <MapPin size={18} className="mt-0.5 text-black/35" />
+                <MapPin
+                  size={18}
+                  className="mt-0.5 text-black/35"
+                />
 
                 <div>
-                  <p className="font-medium">{venue?.name || "Venue"}</p>
+                  <p className="font-medium">
+                    {venue?.name || "Venue"}
+                  </p>
 
                   <p className="mt-1 text-black/45">
-                    {[venue?.address, venue?.city].filter(Boolean).join(", ")}
+                    {[venue?.address, venue?.city]
+                      .filter(Boolean)
+                      .join(", ")}
                   </p>
                 </div>
               </div>
@@ -273,13 +315,12 @@ const BookingSummary = () => {
                 </p>
 
                 <h3 className="mt-2 text-xl font-semibold tracking-[-0.03em]">
-                  {seats.length} {seats.length === 1 ? "seat" : "seats"}{" "}
-                  selected
+                  {seats.length} {seats.length === 1 ? "seat" : "seats"} selected
                 </h3>
               </div>
 
               <button
-                onClick={() => navigate(-1)}
+                onClick={() => navigate(`/events/${eventId}/seats`)}
                 className="text-sm font-semibold text-[#635BFF] transition hover:opacity-70"
               >
                 Change seats
@@ -287,44 +328,43 @@ const BookingSummary = () => {
             </div>
 
             <div className="divide-y divide-black/[0.07] border-y border-black/[0.07]">
-              {seats.map((bookingSeat) => {
-                const seat = bookingSeat.eventSeatId;
-
-                return (
-                  <div
-                    key={seat?._id || bookingSeat._id}
-                    className="flex items-center justify-between gap-5 py-5"
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#EEECFF]">
-                        <Ticket size={18} className="text-[#635BFF]" />
-                      </div>
-
-                      <div>
-                        <p className="font-semibold">
-                          {seat?.sectionName || "Section"}
-                        </p>
-
-                        <p className="mt-1 text-sm text-black/45">
-                          Row {seat?.rowLabel || "—"} · Seat{" "}
-                          {seat?.seatNumber || "—"}
-                        </p>
-                      </div>
+              {seats.map((seat) => (
+                <div
+                  key={seat._id}
+                  className="flex items-center justify-between gap-5 py-5"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#EEECFF]">
+                      <Ticket
+                        size={18}
+                        className="text-[#635BFF]"
+                      />
                     </div>
 
-                    <p className="shrink-0 font-semibold">
-                      PKR {formatMoney(bookingSeat.price)}
-                    </p>
+                    <div>
+                      <p className="font-semibold">
+                        {seat.sectionName || "Section"}
+                      </p>
+
+                      <p className="mt-1 text-sm text-black/45">
+                        Row {seat.rowLabel || "—"} · Seat{" "}
+                        {seat.seatNumber || "—"}
+                      </p>
+                    </div>
                   </div>
-                );
-              })}
+
+                  <p className="shrink-0 font-semibold">
+                    PKR {formatMoney(seat.price)}
+                  </p>
+                </div>
+              ))}
             </div>
           </section>
 
           <section className="border-t border-black/10 pt-7">
             <div className="flex items-center justify-between text-sm text-black/45">
               <span>Subtotal</span>
-              <span>PKR {formatMoney(booking?.totalAmount)}</span>
+              <span>PKR {formatMoney(totalAmount)}</span>
             </div>
 
             <div className="mt-5 flex items-end justify-between">
@@ -336,7 +376,7 @@ const BookingSummary = () => {
                 </span>
 
                 <span className="text-4xl font-semibold tracking-[-0.05em]">
-                  {formatMoney(booking?.totalAmount)}
+                  {formatMoney(totalAmount)}
                 </span>
               </div>
             </div>
@@ -350,7 +390,9 @@ const BookingSummary = () => {
                 </div>
 
                 <div className="flex-1">
-                  <h3 className="font-semibold">Your seat hold has expired.</h3>
+                  <h3 className="font-semibold">
+                    Your seat hold has expired.
+                  </h3>
 
                   <p className="mt-2 text-sm leading-6 text-white/55">
                     Return to the seat map to check current availability and
@@ -358,8 +400,10 @@ const BookingSummary = () => {
                   </p>
 
                   <button
-                    onClick={() => navigate(`/events/${event?._id}/seats`)}
-                    className="mt-5 flex items-center gap-2 text-sm font-semibold cursor-pointer"
+                    onClick={() =>
+                      navigate(`/events/${eventId}/seats`)
+                    }
+                    className="mt-5 flex cursor-pointer items-center gap-2 text-sm font-semibold"
                   >
                     Return to seat map
                     <ArrowRight size={16} />
@@ -372,7 +416,7 @@ const BookingSummary = () => {
               <button
                 onClick={handlePayment}
                 disabled={paymentLoading || timeLeft === null}
-                className="cursor-pointer flex w-full items-center justify-between rounded-full bg-[#635BFF] px-6 py-4 text-sm font-semibold text-white transition hover:bg-[#554DE8] disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full cursor-pointer items-center justify-between rounded-full bg-[#635BFF] px-6 py-4 text-sm font-semibold text-white transition hover:bg-[#554DE8] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <span>
                   {paymentLoading
@@ -392,7 +436,7 @@ const BookingSummary = () => {
         </div>
       </main>
 
-      {!holdExpired && booking && (
+      {!holdExpired && seats.length > 0 && (
         <div className="fixed inset-x-0 bottom-0 border-t border-black/[0.07] bg-[#F7F7F5]/95 px-5 py-4 backdrop-blur-lg sm:hidden">
           <div className="mx-auto flex max-w-md items-center gap-4">
             <div className="min-w-0 flex-1">
@@ -402,7 +446,7 @@ const BookingSummary = () => {
               </div>
 
               <p className="mt-1 truncate text-sm font-semibold">
-                PKR {formatMoney(booking.totalAmount)}
+                PKR {formatMoney(totalAmount)}
               </p>
             </div>
 
@@ -411,8 +455,8 @@ const BookingSummary = () => {
               disabled={paymentLoading || timeLeft === null}
               className="flex items-center gap-2 rounded-full bg-[#635BFF] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
             >
-              Pay
-              <ArrowRight size={16} />
+              {paymentLoading ? "Preparing..." : "Pay"}
+              {!paymentLoading && <ArrowRight size={16} />}
             </button>
           </div>
         </div>

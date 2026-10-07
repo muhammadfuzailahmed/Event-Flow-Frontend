@@ -54,7 +54,7 @@ const App = () => {
         />
 
         <Route
-          path="/bookings/:bookingId/summary"
+          path="/bookings/:eventId/summary"
           element={
             <ProtectedRoute>
               <BookingSummary />

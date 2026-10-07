@@ -272,54 +272,31 @@ const SeatSelection = () => {
   };
 
   const handleContinue = async () => {
-    if (selectedSeatIds.length === 0) {
-      toast.error("Select at least one seat.");
-      return;
-    }
-    setLoading(true)
+  if (selectedSeatIds.length === 0) {
+    toast.error("Select at least one seat.");
+    return;
+  }
 
-    try {
-      const response = await api.post(
-        `/eventSeats/hold-seat/event/${eventId}/seats/hold`,
-        {
-          seatIds: selectedSeatIds,
-        },
-      );
+  setLoading(true);
 
-      const heldSeatIds = response.data.data.seatIds;
+  try {
+    await api.post(
+      `/eventSeats/hold-seat/event/${eventId}/seats/hold`,
+      {
+        seatIds: selectedSeatIds,
+      }
+    );
 
-      setSeats((currentSeats) =>
-        currentSeats.map((seat) =>
-          heldSeatIds.includes(seat._id)
-            ? {
-                ...seat,
-                status: "held-by-me",
-              }
-            : seat,
-        ),
-      );
-
-      const bookingResponse = await api.post(`/booking/create-booking/${eventId}`, {
-        seatIds: selectedSeatIds
-      })
-
-      const booking = bookingResponse.data.data;
-
-      console.log(booking);
-      navigate(`/bookings/${booking._id}/summary`);
-
-      await fetchSeats();
-      toast.success("Seats reserved for 5 minutes.");
-    } catch (error) {
-      toast.error(
-        error.response?.data?.message || "Unable to reserve selected seats.",
-      );
-    }finally {
-      setLoading(false)
-    }
-
-    await fetchSeats();
-  };
+    navigate(`/events/${eventId}/booking-summary`);
+  } catch (error) {
+    toast.error(
+      error.response?.data?.message ||
+        "Unable to reserve selected seats."
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
   if (loading) {
     return <SeatSelectionSkeleton />;
