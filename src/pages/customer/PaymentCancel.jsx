@@ -6,6 +6,7 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
+import { api } from "../../api/axios";
 
 const PaymentCancel = () => {
   const navigate = useNavigate();
@@ -13,9 +14,12 @@ const PaymentCancel = () => {
 
   const bookingId = searchParams.get("bookingId");
 
-  const handleTryAgain = () => {
+  
+  const handleTryAgain = async () => {
+    const booking = await api.get(`/booking/get-booking/${bookingId}`)
+
     if (bookingId) {
-      navigate(`/bookings/${bookingId}/summary`);
+      navigate(`/events/${booking.eventId}/booking-summary`);
       return;
     }
 
