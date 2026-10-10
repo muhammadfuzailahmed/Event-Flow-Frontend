@@ -78,7 +78,7 @@ const CreateEvent = () => {
       const categoriesRessponse = await api.get(
         "/categories/get-all-categories",
       );
-      const venuesResponse = await api.get("/venue/get-my-venues");
+      const venuesResponse = await api.get("/venue/get-approved-venues");
 
       if (isEditing) {
         const eventResponse = await api.get(`/event/get-event/${eventId}`);
@@ -102,7 +102,6 @@ const CreateEvent = () => {
         setPricing(event.pricing || []);
       }
 
-      console.log(venuesResponse.data.data);
 
       setCategories(categoriesRessponse.data.data);
       setVenues(venuesResponse.data.data);
